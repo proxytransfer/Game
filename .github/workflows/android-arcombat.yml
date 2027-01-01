@@ -1,0 +1,66 @@
+name: REV 0.5 — Android AR APK
+
+on:
+  push:
+    branches:
+      - rev/rev-0.5-auto-ar-android-build
+  pull_request:
+    branches:
+      - rev/rev-0.4-ar-fps-presentation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arcombat-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-apk:
+    name: Generate AR scene and build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Validate Unity license secret
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error title=Unity license missing::Add the repository Actions secret UNITY_LICENSE using a valid Unity license file. See docs/build/ANDROID_CI.md."
+            exit 1
+          fi
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-6000.0.64f1-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-6000.0.64f1-
+
+      - name: Generate AR scene, configure ARCore and build APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 6000.0.64f1
+          targetPlatform: Android
+          buildMethod: ARCombat.Editor.ARCombatCIBuilder.BuildAndroid
+          buildName: ARCombat
+          buildsPath: build
+          allowDirtyBuild: true
+
+      - name: Publish APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARCombat-Android-REV-0.5
+          path: build/Android/ARCombat.apk
+          if-no-files-found: error
+          retention-days: 14

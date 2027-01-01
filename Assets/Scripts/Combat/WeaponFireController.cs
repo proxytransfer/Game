@@ -65,8 +65,9 @@ namespace ARCombat.Combat
 
             bool hitVirtual = Physics.Raycast(ray, out RaycastHit hit, rangeMeters, hitMask, QueryTriggerInteraction.Ignore);
             float testedDistance = hitVirtual ? hit.distance : rangeMeters;
+            float realDepth = 0f;
             bool blockedByRealSurface = depthShotValidator != null &&
-                depthShotValidator.IsRealSurfaceBlocking(testedDistance, out float realDepth);
+                depthShotValidator.IsRealSurfaceBlocking(testedDistance, out realDepth);
 
             if (blockedByRealSurface)
             {

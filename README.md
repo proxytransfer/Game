@@ -35,7 +35,7 @@ Motor mobile de combate em realidade aumentada: câmera traseira ao vivo, arma v
 3. Renderizar a arma virtual em primeira pessoa.
 4. Tocar no botão de disparo para lançar um raycast a partir do centro da mira.
 5. Registrar impacto apenas em alvos com componente `DamageableTarget`.
-6. Integrar Depth API/oclusão em etapa própria; raycast de física sozinho não detecta móveis reais.
+6. Solicitar profundidade ARCore e bloquear acertos virtuais quando uma superfície real mais próxima for detectada; raycast de física sozinho não detecta móveis reais.
 
 ## Infraestrutura de serviços
 

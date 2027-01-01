@@ -21,7 +21,18 @@ namespace ARCombat.Editor
         [MenuItem("AR Combat/Build REV 0.4 AR FPS Combat Scene")]
         public static void BuildScene()
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            BuildSceneInternal(false);
+        }
+
+        /// <summary>Non-interactive scene generation for CI builds.</summary>
+        public static void BuildSceneForCI()
+        {
+            BuildSceneInternal(true);
+        }
+
+        private static void BuildSceneInternal(bool batchMode)
+        {
+            if (!batchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
 
             EnsureFolder("Assets/Scenes");
@@ -135,8 +146,10 @@ namespace ARCombat.Editor
             hudSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene, ScenePath);
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+                throw new System.InvalidOperationException("Failed to save generated AR combat scene: " + ScenePath);
             AddSceneToBuildSettings(ScenePath);
+            AssetDatabase.SaveAssets();
 
             Selection.activeObject = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
             Debug.Log("AR Combat REV 0.4 AR FPS scene generated. The live camera environment is the play space; no artificial map is created.");

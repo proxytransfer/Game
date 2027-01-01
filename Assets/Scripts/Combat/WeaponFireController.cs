@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using ARCombat.AR;
 
 namespace ARCombat.Combat
 {
@@ -15,6 +16,7 @@ namespace ARCombat.Combat
         [SerializeField] private Camera aimCamera;
         [SerializeField] private Transform muzzle;
         [SerializeField] private LineRenderer tracer;
+        [SerializeField] private ARDepthShotValidator depthShotValidator;
 
         [Header("Weapon")]
         [SerializeField, Min(0.1f)] private float damage = 25f;
@@ -61,7 +63,18 @@ namespace ARCombat.Combat
             Ray ray = aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             Vector3 endPoint = ray.origin + ray.direction * rangeMeters;
 
-            if (Physics.Raycast(ray, out RaycastHit hit, rangeMeters, hitMask, QueryTriggerInteraction.Ignore))
+            bool hitVirtual = Physics.Raycast(ray, out RaycastHit hit, rangeMeters, hitMask, QueryTriggerInteraction.Ignore);
+            float testedDistance = hitVirtual ? hit.distance : rangeMeters;
+            bool blockedByRealSurface = depthShotValidator != null &&
+                depthShotValidator.IsRealSurfaceBlocking(testedDistance, out float realDepth);
+
+            if (blockedByRealSurface)
+            {
+                // At the center reticle, depth is camera-forward Z. The center ray
+                // is aligned with camera forward, so this is a usable first-order endpoint.
+                endPoint = ray.origin + ray.direction * realDepth;
+            }
+            else if (hitVirtual)
             {
                 endPoint = hit.point;
 

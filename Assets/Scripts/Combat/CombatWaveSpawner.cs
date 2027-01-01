@@ -70,6 +70,7 @@ namespace ARCombat.Combat
         private void OnTargetEliminated(DamageableTarget target)
         {
             target.Eliminated -= OnTargetEliminated;
+            Destroy(target.gameObject);
             Score += 100;
             Eliminations++;
             RemainingTargets = Mathf.Max(0, RemainingTargets - 1);

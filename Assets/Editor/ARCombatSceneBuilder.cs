@@ -10,6 +10,7 @@ using UnityEngine.UI;
 using UnityEngine.XR.ARFoundation;
 using Unity.XR.CoreUtils;
 using UnityEngine.InputSystem.XR;
+using UnityEngine.InputSystem.UI;
 
 namespace ARCombat.Editor
 {
@@ -66,6 +67,7 @@ namespace ARCombat.Editor
             var weapon = weaponRoot.AddComponent<WeaponFireController>();
             var weaponSerialized = new SerializedObject(weapon);
             weaponSerialized.FindProperty("aimCamera").objectReferenceValue = camera;
+            weaponSerialized.FindProperty("depthShotValidator").objectReferenceValue = cameraObject.GetComponent<ARDepthShotValidator>();
 
             var weaponVisual = BuildWeaponVisual(camera.transform);
             weaponSerialized.FindProperty("muzzle").objectReferenceValue = weaponVisual.transform.Find("Muzzle");
@@ -95,8 +97,7 @@ namespace ARCombat.Editor
             scaler.referenceResolution = new Vector2(1080, 1920);
             scaler.matchWidthOrHeight = 0.5f;
 
-            var eventSystemObject = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
-            eventSystemObject.GetComponent<StandaloneInputModule>().forceModuleActive = true;
+            var eventSystemObject = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
             BuildReticle(canvas.transform);
             var fireButton = BuildFireButton(canvas.transform);

@@ -24,15 +24,17 @@ Turn the REV 0.1 scripts into a reproducible Unity scene with a live AR camera r
 
 1. Open the repository root in Unity Hub using Unity 6.
 2. Wait for Package Manager resolution and script compilation.
-3. Select **AR Combat > Build REV 0.2 Test Scene**.
-4. In Project Settings > XR Plug-in Management > Android, enable ARCore.
-5. Set Android as the active build platform and confirm camera permission is enabled.
-6. Build and install on an ARCore-supported device.
+3. In Project Settings > Player > Active Input Handling, select **Input System Package (New)**. The scene uses TrackedPoseDriver and InputSystemUIInputModule; do not select the legacy-only input backend.
+4. Select **AR Combat > Build REV 0.2 Test Scene**.
+5. In Project Settings > XR Plug-in Management > Android, enable ARCore.
+6. Set Android as the active build platform and confirm camera permission is enabled.
+7. Build and install on an ARCore-supported device.
 
 The editor builder creates:
-- AR Session and XR Origin hierarchy.
+- AR Session + AR Input Manager and XR Origin hierarchy.
 - AR camera, ARCameraManager, ARCameraBackground and AROcclusionManager.
 - TrackedPoseDriver for the mobile camera pose.
+- Input System UI Input Module with its default touch actions.
 - Environment-depth request and capability diagnostics.
 - Virtual rifle assembled from primitive meshes, center reticle, fire button and test target.
 - Scene entry in Build Settings.

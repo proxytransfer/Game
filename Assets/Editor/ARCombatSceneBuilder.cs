@@ -18,7 +18,7 @@ namespace ARCombat.Editor
     {
         private const string ScenePath = "Assets/Scenes/ARCombat.unity";
 
-        [MenuItem("AR Combat/Build REV 0.3 Playable Combat Scene")]
+        [MenuItem("AR Combat/Build REV 0.4 AR FPS Combat Scene")]
         public static void BuildScene()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -70,6 +70,8 @@ namespace ARCombat.Editor
             weaponSerialized.FindProperty("depthShotValidator").objectReferenceValue = cameraObject.GetComponent<ARDepthShotValidator>();
 
             var weaponVisual = BuildWeaponVisual(camera.transform);
+            var weaponPresentation = weaponVisual.AddComponent<WeaponPresentationController>();
+            weaponPresentation.Bind(weapon);
             weaponSerialized.FindProperty("muzzle").objectReferenceValue = weaponVisual.transform.Find("Muzzle");
             weaponSerialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -137,7 +139,7 @@ namespace ARCombat.Editor
             AddSceneToBuildSettings(ScenePath);
 
             Selection.activeObject = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
-            Debug.Log("AR Combat REV 0.3 playable scene generated. Configure ARCore XR Plug-in Management for Android, then build to a supported device.");
+            Debug.Log("AR Combat REV 0.4 AR FPS scene generated. The live camera environment is the play space; no artificial map is created.");
         }
 
         private static GameObject BuildWeaponVisual(Transform camera)

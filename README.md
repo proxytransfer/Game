@@ -4,15 +4,15 @@ Motor mobile de combate em realidade aumentada: câmera traseira ao vivo, arma v
 
 ## Estado atual
 
-**REV 0.1 — fundação do protótipo Android**
+**REV 0.2 — cena AR, HUD e validação inicial por profundidade**
 
 - [x] Repositório e arquitetura inicial definidos.
 - [x] Unity 6 + AR Foundation 6.3 + ARCore XR Plugin selecionados.
 - [x] Núcleo inicial de disparo por raycast e interface de dano.
-- [ ] Cena Unity configurada com AR Session e XR Origin.
-- [ ] Modelo 3D de arma e HUD conectados.
+- [x] Gerador de cena Unity com AR Session e XR Origin.
+- [x] Arma procedural, retículo e botão de disparo gerados pelo Editor.
 - [ ] Teste em dispositivo Android compatível com ARCore.
-- [ ] Profundidade/oclusão real habilitada e medida.
+- [x] Solicitação de Depth API e bloqueio de tiro pelo pixel central implementados; validação em hardware pendente.
 
 ## Stack
 
@@ -45,6 +45,6 @@ Motor mobile de combate em realidade aumentada: câmera traseira ao vivo, arma v
 
 ## Build
 
-Abrir a raiz do repositório no Unity Hub com Unity 6 e Android Build Support, instalar as dependências do Package Manager e configurar a cena inicial conforme `docs/architecture/REV-0.1.md`.
+Abrir a raiz do repositório no Unity Hub com Unity 6 e Android Build Support, instalar as dependências do Package Manager e configurar a cena inicial conforme `docs/architecture/REV-0.2.md`. No Editor, execute **AR Combat > Build REV 0.2 Test Scene**.
 
 > Estado de validação: o código-fonte inicial foi publicado; ainda não há build Android nem teste físico declarado.

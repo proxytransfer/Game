@@ -15,9 +15,10 @@ Para Unity Personal:
    - Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`
 4. Abra o repositório no GitHub → Settings → Secrets and variables → Actions → New repository secret.
 5. Nome: `UNITY_LICENSE`. Valor: conteúdo integral do arquivo `.ulf`. Salve como secret, nunca como arquivo no repositório.
-6. Para licença Personal, encerre a sessão do Unity Hub no computador usado para ativar, conforme o procedimento GameCI, para liberar a ativação local.
+6. Crie também os secrets `UNITY_EMAIL` (e-mail da conta Unity) e `UNITY_PASSWORD` (senha da conta Unity), necessários pelo fluxo de ativação GameCI.
+7. Para licença Personal, encerre a sessão do Unity Hub no computador usado para ativar, conforme o procedimento GameCI, para liberar a ativação local.
 
-O arquivo .ulf pode ser criado em qualquer computador emprestado; não é necessário instalar o projeto Game nesse computador. Depois de cadastrar o secret, todo o processo de compilação ocorre no GitHub Actions.
+O arquivo .ulf pode ser criado em qualquer computador emprestado; não é necessário instalar o projeto Game nesse computador. Depois de cadastrar os três secrets, todo o processo de compilação ocorre no GitHub Actions.
 
 Para licença Unity Pro/Plus, não use o procedimento Personal: configure os secrets `UNITY_SERIAL`, `UNITY_EMAIL` e `UNITY_PASSWORD` conforme a documentação GameCI.
 
@@ -38,4 +39,4 @@ Para licença Unity Pro/Plus, não use o procedimento Personal: configure os sec
 ## Segurança
 - Nunca enviar `.ulf`, serial, senha ou keystore para Git.
 - Não colar credenciais em Issues, Pull Requests ou mensagens públicas.
-- O workflow solicita apenas o secret da licença Personal. Não precisa de senha da conta Unity quando o .ulf válido é usado pelo builder.
+- O workflow consome os três secrets de ativação Unity. Eles são injetados apenas no ambiente do job e não são gravados no repositório.

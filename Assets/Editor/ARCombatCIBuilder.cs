@@ -77,6 +77,7 @@ namespace ARCombat.Editor
             PlayerSettings.bundleVersion = "0.5.0";
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+            EditorUserBuildSettings.buildAppBundle = false;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetPropertyInt("activeInputHandler", 1, BuildTargetGroup.Android);
             Debug.Log("REV 0.5 Android player settings configured: ARM64, IL2CPP, Input System.");

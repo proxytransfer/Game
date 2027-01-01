@@ -79,9 +79,6 @@ namespace ARCombat.Editor
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetPropertyInt("activeInputHandler", 1, BuildTargetGroup.Android);
-            PlayerSettings.Android.forceInternetPermission = false;
-            PlayerSettings.Android.forceSDCardPermission = false;
-            PlayerSettings.stripEngineCode = true;
             Debug.Log("REV 0.5 Android player settings configured: ARM64, IL2CPP, Input System.");
         }
 

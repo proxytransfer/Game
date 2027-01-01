@@ -58,7 +58,7 @@ Rendering occlusion and shot occlusion are different:
 - ARCore depth support varies by device. A device may support ARCore tracking but not environment depth.
 - No multiplayer, real-player detection, accounts, or match persistence in this revision.
 
-## Validation status
+## Configuration note\n\nThe generated EventSystem uses the Input System UI module and the camera uses TrackedPoseDriver. Set Active Input Handling to Input System Package (New) before generating/building. Configure ARCore as the Android XR provider in XR Plug-in Management.\n\n## Validation status
 
 **Committed to GitHub:** source and scene generator.
 **Unity Editor compilation:** pending execution in Unity.

@@ -87,7 +87,6 @@ namespace ARCombat.Editor
             weaponSerialized.FindProperty("tracer").objectReferenceValue = tracer;
             weaponSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-            BuildWaveSpawner(camera);
 
             var canvasObject = new GameObject("Combat HUD", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = canvasObject.GetComponent<Canvas>();

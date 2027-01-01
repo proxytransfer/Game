@@ -21,20 +21,12 @@ namespace ARCombat.Editor
         {
             try
             {
-                if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
-                    throw new InvalidOperationException("Unity could not switch the active build target to Android.");
-
-                ConfigureAndroidPlayer();
-                ConfigureAutomaticArCoreStartup();
-                ARCombatSceneBuilder.BuildSceneForCI();
+                PrepareForUnityBuildAutomation();
 
                 string[] scenes = EditorBuildSettings.scenes
                     .Where(scene => scene.enabled)
                     .Select(scene => scene.path)
                     .ToArray();
-
-                if (scenes.Length == 0 || !scenes.Contains("Assets/Scenes/ARCombat.unity"))
-                    throw new InvalidOperationException("The generated ARCombat scene is missing from Android Build Settings.");
 
                 string outputDirectory = Path.GetFullPath("build/Android");
                 Directory.CreateDirectory(outputDirectory);
@@ -67,6 +59,24 @@ namespace ARCombat.Editor
                 Debug.LogException(exception);
                 EditorApplication.Exit(1);
             }
+        }
+
+        /// <summary>Prepares Android settings and generates the scene for Unity Build Automation.</summary>
+        public static void PrepareForUnityBuildAutomation()
+        {
+            if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
+                throw new InvalidOperationException("Unity could not switch the active build target to Android.");
+
+            ConfigureAndroidPlayer();
+            ConfigureAutomaticArCoreStartup();
+            ARCombatSceneBuilder.BuildSceneForCI();
+
+            bool sceneEnabled = EditorBuildSettings.scenes.Any(
+                scene => scene.enabled && scene.path == "Assets/Scenes/ARCombat.unity");
+            if (!sceneEnabled)
+                throw new InvalidOperationException("The generated ARCombat scene is missing from Android Build Settings.");
+
+            Debug.Log("REV 0.5 UBA pre-export preparation completed: Android, ARM64, IL2CPP, ARCore and ARCombat scene.");
         }
 
         private static void ConfigureAndroidPlayer()

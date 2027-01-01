@@ -18,7 +18,7 @@ namespace ARCombat.Editor
     {
         private const string ScenePath = "Assets/Scenes/ARCombat.unity";
 
-        [MenuItem("AR Combat/Build REV 0.2 Test Scene")]
+        [MenuItem("AR Combat/Build REV 0.3 Playable Combat Scene")]
         public static void BuildScene()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -87,7 +87,7 @@ namespace ARCombat.Editor
             weaponSerialized.FindProperty("tracer").objectReferenceValue = tracer;
             weaponSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-            BuildTarget();
+            BuildWaveSpawner(camera);
 
             var canvasObject = new GameObject("Combat HUD", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = canvasObject.GetComponent<Canvas>();
@@ -108,12 +108,37 @@ namespace ARCombat.Editor
             binderSerialized.FindProperty("weapon").objectReferenceValue = weapon;
             binderSerialized.ApplyModifiedPropertiesWithoutUndo();
 
+            var reloadButton = BuildActionButton(canvas.transform, "RECARREGAR", new Vector2(-300f, 90f), new Color(0.12f, 0.25f, 0.42f, 0.92f));
+            var reloadBinderObject = new GameObject("Reload Button Binder");
+            var reloadBinder = reloadBinderObject.AddComponent<WeaponReloadButtonBinder>();
+            var reloadBinderSerialized = new SerializedObject(reloadBinder);
+            reloadBinderSerialized.FindProperty("reloadButton").objectReferenceValue = reloadButton;
+            reloadBinderSerialized.FindProperty("weapon").objectReferenceValue = weapon;
+            reloadBinderSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var wavesObject = new GameObject("Combat Wave Spawner");
+            var waves = wavesObject.AddComponent<CombatWaveSpawner>();
+            var wavesSerialized = new SerializedObject(waves);
+            wavesSerialized.FindProperty("playerCamera").objectReferenceValue = camera;
+            wavesSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var hudObject = new GameObject("Combat HUD Controller");
+            var hud = hudObject.AddComponent<CombatHUDController>();
+            var hudSerialized = new SerializedObject(hud);
+            hudSerialized.FindProperty("weapon").objectReferenceValue = weapon;
+            hudSerialized.FindProperty("waves").objectReferenceValue = waves;
+            hudSerialized.FindProperty("ammoText").objectReferenceValue = BuildHudText(canvas.transform, "Ammo", new Vector2(0f, -70f), new Vector2(520f, 55f), 26);
+            hudSerialized.FindProperty("scoreText").objectReferenceValue = BuildHudText(canvas.transform, "Score", new Vector2(-330f, -20f), new Vector2(360f, 55f), 24);
+            hudSerialized.FindProperty("waveText").objectReferenceValue = BuildHudText(canvas.transform, "Wave", new Vector2(0f, 820f), new Vector2(900f, 55f), 25);
+            hudSerialized.FindProperty("statusText").objectReferenceValue = BuildHudText(canvas.transform, "Status", new Vector2(0f, 760f), new Vector2(500f, 45f), 20);
+            hudSerialized.ApplyModifiedPropertiesWithoutUndo();
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuildSettings(ScenePath);
 
             Selection.activeObject = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
-            Debug.Log("AR Combat REV 0.2 scene generated. Configure ARCore XR Plug-in Management for Android, then build to a supported device.");
+            Debug.Log("AR Combat REV 0.3 playable scene generated. Configure ARCore XR Plug-in Management for Android, then build to a supported device.");
         }
 
         private static GameObject BuildWeaponVisual(Transform camera)
@@ -162,15 +187,57 @@ namespace ARCombat.Editor
             return part;
         }
 
-        private static void BuildTarget()
+        private static void BuildWaveSpawner(Camera camera)
         {
-            var target = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            target.name = "Test Target - 100 HP";
-            target.transform.position = new Vector3(0f, 0f, 3f);
-            target.transform.localScale = new Vector3(0.55f, 0.9f, 0.55f);
-            target.AddComponent<DamageableTarget>();
-            var renderer = target.GetComponent<Renderer>();
-            renderer.sharedMaterial = new Material(Shader.Find("Standard")) { color = new Color(0.8f, 0.12f, 0.12f) };
+            var wavesObject = new GameObject("Combat Wave Spawner");
+            var waves = wavesObject.AddComponent<CombatWaveSpawner>();
+            var serialized = new SerializedObject(waves);
+            serialized.FindProperty("playerCamera").objectReferenceValue = camera;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static Text BuildHudText(Transform parent, string name, Vector2 position, Vector2 size, int fontSize)
+        {
+            var obj = new GameObject(name, typeof(RectTransform), typeof(Text));
+            obj.transform.SetParent(parent, false);
+            var rect = obj.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            var text = obj.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = fontSize;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = Color.white;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private static Button BuildActionButton(Transform parent, string caption, Vector2 position, Color color)
+        {
+            var obj = new GameObject(caption, typeof(RectTransform), typeof(Image), typeof(Button));
+            obj.transform.SetParent(parent, false);
+            var rect = obj.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(1f, 0f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(210f, 110f);
+            obj.GetComponent<Image>().color = color;
+            var labelObj = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            labelObj.transform.SetParent(obj.transform, false);
+            var labelRect = labelObj.GetComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
+            var label = labelObj.GetComponent<Text>();
+            label.text = caption;
+            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.fontSize = 25;
+            label.fontStyle = FontStyle.Bold;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = Color.white;
+            label.raycastTarget = false;
+            return obj.GetComponent<Button>();
         }
 
         private static void BuildReticle(Transform parent)

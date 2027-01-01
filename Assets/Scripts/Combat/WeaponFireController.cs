@@ -6,8 +6,8 @@ namespace ARCombat.Combat
 {
     /// <summary>
     /// Local hitscan weapon controller. Bind Fire() to a UI button.
-    /// The ray starts at the reticle center; a real AR depth test is a separate
-    /// step and must be integrated before claiming that physical furniture blocks shots.
+    /// The ray starts at the reticle center; ARDepthShotValidator optionally gates
+    /// virtual hits using the latest real-world environment-depth sample.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class WeaponFireController : MonoBehaviour

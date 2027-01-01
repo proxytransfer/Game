@@ -4,13 +4,14 @@ Jogo mobile de combate em realidade aumentada: câmera traseira ao vivo, arma vi
 
 ## Estado atual
 
-**REV 0.3 — núcleo de combate local implementado; validação Unity/Android pendente**
+**REV 0.4 — apresentação FPS em AR e combatentes humanoides; validação Unity/Android pendente**
 
 - [x] Base Unity 6 + AR Foundation + ARCore.
 - [x] Câmera AR, arma virtual procedural, retículo e botão de disparo.
 - [x] Raycast de combate, dano e eliminação de alvos.
 - [x] Sistema de carregador, munição reserva e recarga manual/automática ao esvaziar.
-- [x] Ondas progressivas de inimigos virtuais com movimento lateral.
+- [x] Ondas progressivas de combatentes humanoides 3D procedurais com movimento lateral.
+- [x] Animação de recuo da arma sincronizada ao disparo.
 - [x] Pontuação, eliminações, contador de onda e HUD de munição.
 - [x] Solicitação de environment depth e bloqueio de acerto por superfície real mais próxima, quando suportado.
 - [ ] Executar o gerador no Unity Editor e compilar APK Android.
@@ -26,7 +27,7 @@ Jogo mobile de combate em realidade aumentada: câmera traseira ao vivo, arma vi
 ## Estrutura
 
 - `Assets/Scripts/AR`: sessão AR e validação de profundidade.
-- `Assets/Scripts/Combat`: arma, munição, alvos, ondas, movimento e HUD.
+- `Assets/Scripts/Combat`: arma, apresentação/recuo, munição, combatentes, ondas, movimento e HUD.
 - `Assets/Editor`: gerador da cena de combate.
 - `docs/architecture`: decisões e histórico de revisões.
 - `Packages/manifest.json`: dependências Unity fixadas.
@@ -36,7 +37,7 @@ Jogo mobile de combate em realidade aumentada: câmera traseira ao vivo, arma vi
 1. Abrir a raiz do repositório no Unity Hub com Unity 6 e Android Build Support.
 2. Aguardar resolução dos pacotes e compilação dos scripts.
 3. Em Project Settings > Player > Active Input Handling, selecionar **Input System Package (New)**.
-4. Executar **AR Combat > Build REV 0.3 Playable Combat Scene**.
+4. Executar **AR Combat > Build REV 0.4 AR FPS Combat Scene**.
 5. Em Project Settings > XR Plug-in Management > Android, habilitar ARCore.
 6. Selecionar Android como plataforma ativa e gerar o APK.
 7. Instalar no dispositivo e testar o ciclo de combate.
@@ -52,7 +53,7 @@ Jogo mobile de combate em realidade aumentada: câmera traseira ao vivo, arma vi
 
 ## Escopo ainda não implementado
 
-Esta revisão é um protótipo de combate local. Ainda não inclui multiplayer, rede, contas, matchmaking, animação avançada de arma, áudio final, modelos profissionais de personagens, detecção de jogadores reais ou persistência de partidas.
+Esta revisão é um protótipo de combate local. O cenário é a imagem da câmera traseira; não há mapa ou arena artificial. A arma recebe recuo visual ao disparar e os inimigos são combatentes humanoides procedurais com colisores nos segmentos. Ainda não inclui multiplayer, rede, contas, matchmaking, áudio final, modelos profissionais de personagens, detecção de jogadores reais ou persistência de partidas.
 
 ## Serviços
 
@@ -60,4 +61,4 @@ GitHub mantém o código e revisões. Supabase e Render serão integrados quando
 
 ## Validação
 
-Os arquivos REV 0.3 foram publicados na branch `rev/rev-0.3-combat-playable`. A compilação Unity, geração da cena, APK e teste físico ainda precisam ser executados no Unity Editor e no aparelho Android. Não considerar a revisão validada até esses testes serem concluídos.
+Os arquivos REV 0.4 foram publicados na branch `rev/rev-0.4-ar-fps-presentation`, partindo da REV 0.3. A compilação Unity, geração da cena, APK e teste físico ainda precisam ser executados no Unity Editor e no aparelho Android. Não considerar a revisão validada até esses testes serem concluídos.

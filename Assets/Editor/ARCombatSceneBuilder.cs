@@ -185,7 +185,7 @@ namespace ARCombat.Editor
             var text = reticle.GetComponent<Text>();
             text.text = "+";
             text.alignment = TextAnchor.MiddleCenter;
-            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf" );
             text.fontSize = 54;
             text.color = Color.white;
             text.raycastTarget = false;

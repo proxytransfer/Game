@@ -1,50 +1,64 @@
 # AR Combat Engine
 
-Motor mobile de combate em realidade aumentada: câmera traseira ao vivo, arma virtual em primeira pessoa, mira, disparo e interação com o ambiente físico.
+Jogo mobile de combate em realidade aumentada: câmera traseira ao vivo, arma virtual em primeira pessoa, inimigos virtuais, mira, disparo e progressão por ondas.
 
 ## Estado atual
 
-**REV 0.2 — cena AR, HUD e validação inicial por profundidade**
+**REV 0.4 — apresentação FPS em AR e combatentes humanoides; validação Unity/Android pendente**
 
-- [x] Repositório e arquitetura inicial definidos.
-- [x] Unity 6 + AR Foundation 6.3 + ARCore XR Plugin selecionados.
-- [x] Núcleo inicial de disparo por raycast e interface de dano.
-- [x] Gerador de cena Unity com AR Session e XR Origin.
-- [x] Arma procedural, retículo e botão de disparo gerados pelo Editor.
-- [ ] Teste em dispositivo Android compatível com ARCore.
-- [x] Solicitação de Depth API e bloqueio de tiro pelo pixel central implementados; validação em hardware pendente.
+- [x] Base Unity 6 + AR Foundation + ARCore.
+- [x] Câmera AR, arma virtual procedural, retículo e botão de disparo.
+- [x] Raycast de combate, dano e eliminação de alvos.
+- [x] Sistema de carregador, munição reserva e recarga manual/automática ao esvaziar.
+- [x] Ondas progressivas de combatentes humanoides 3D procedurais com movimento lateral.
+- [x] Animação de recuo da arma sincronizada ao disparo.
+- [x] Pontuação, eliminações, contador de onda e HUD de munição.
+- [x] Solicitação de environment depth e bloqueio de acerto por superfície real mais próxima, quando suportado.
+- [ ] Executar o gerador no Unity Editor e compilar APK Android.
+- [ ] Testar câmera, mira, disparo, recarga, ondas e oclusão no Poco M3 Pro 5G.
 
 ## Stack
 
 - Unity 6 (6000.0 ou superior)
 - AR Foundation 6.3
 - ARCore XR Plugin 6.3 (Android)
-- C# / Unity Physics
+- C# / Unity Physics / UGUI / Input System
 
 ## Estrutura
 
-- `Assets/Scripts/AR`: estado e diagnóstico da sessão AR.
-- `Assets/Scripts/Combat`: disparo, alvos e dano.
-- `docs/architecture`: decisões e desenho técnico.
+- `Assets/Scripts/AR`: sessão AR e validação de profundidade.
+- `Assets/Scripts/Combat`: arma, apresentação/recuo, munição, combatentes, ondas, movimento e HUD.
+- `Assets/Editor`: gerador da cena de combate.
+- `docs/architecture`: decisões e histórico de revisões.
 - `Packages/manifest.json`: dependências Unity fixadas.
 
-## Primeiro fluxo jogável
+## Gerar a cena jogável
 
-1. Abrir a cena com AR Session + XR Origin e câmera AR.
-2. Exibir a imagem da câmera traseira como fundo.
-3. Renderizar a arma virtual em primeira pessoa.
-4. Tocar no botão de disparo para lançar um raycast a partir do centro da mira.
-5. Registrar impacto apenas em alvos com componente `DamageableTarget`.
-6. Solicitar profundidade ARCore e bloquear acertos virtuais quando uma superfície real mais próxima for detectada; raycast de física sozinho não detecta móveis reais.
+1. Abrir a raiz do repositório no Unity Hub com Unity 6 e Android Build Support.
+2. Aguardar resolução dos pacotes e compilação dos scripts.
+3. Em Project Settings > Player > Active Input Handling, selecionar **Input System Package (New)**.
+4. Executar **AR Combat > Build REV 0.4 AR FPS Combat Scene**.
+5. Em Project Settings > XR Plug-in Management > Android, habilitar ARCore.
+6. Selecionar Android como plataforma ativa e gerar o APK.
+7. Instalar no dispositivo e testar o ciclo de combate.
 
-## Infraestrutura de serviços
+## Loop de combate implementado
 
-- **GitHub:** código-fonte e histórico de revisões.
-- **Supabase:** identidade, perfis, estatísticas e persistência multiplayer quando esses módulos entrarem no escopo.
-- **Render:** serviços de backend em tempo real/matchmaking quando houver necessidade de servidor. Não é dependência do protótipo AR local.
+- O jogador mira pelo centro da tela e dispara por hitscan.
+- Cada disparo consome uma munição; o carregador tem 12 tiros e reserva inicial de 72.
+- O botão RECARREGAR inicia recarga temporizada.
+- Inimigos aparecem em ondas, movem-se lateralmente e recebem dano.
+- Cada eliminação concede 100 pontos. As ondas aumentam a quantidade e a vida dos inimigos.
+- Se environment depth estiver disponível, uma superfície física mais próxima bloqueia o dano ao alvo virtual. Sem depth, o combate virtual continua, mas a oclusão física não é garantida.
 
-## Build
+## Escopo ainda não implementado
 
-Abrir a raiz do repositório no Unity Hub com Unity 6 e Android Build Support, instalar as dependências do Package Manager e configurar a cena inicial conforme `docs/architecture/REV-0.2.md`. No Editor, execute **AR Combat > Build REV 0.2 Test Scene**.
+Esta revisão é um protótipo de combate local. O cenário é a imagem da câmera traseira; não há mapa ou arena artificial. A arma recebe recuo visual ao disparar e os inimigos são combatentes humanoides procedurais com colisores nos segmentos. Ainda não inclui multiplayer, rede, contas, matchmaking, áudio final, modelos profissionais de personagens, detecção de jogadores reais ou persistência de partidas.
 
-> Estado de validação: o código-fonte inicial foi publicado; ainda não há build Android nem teste físico declarado.
+## Serviços
+
+GitHub mantém o código e revisões. Supabase e Render serão integrados quando identidade, partidas online, estatísticas persistentes ou matchmaking entrarem no escopo; não são necessários para o loop local de combate.
+
+## Validação
+
+Os arquivos REV 0.4 foram publicados na branch `rev/rev-0.4-ar-fps-presentation`, partindo da REV 0.3. A compilação Unity, geração da cena, APK e teste físico ainda precisam ser executados no Unity Editor e no aparelho Android. Não considerar a revisão validada até esses testes serem concluídos.

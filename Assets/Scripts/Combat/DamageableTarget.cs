@@ -1,11 +1,9 @@
+using System;
 using UnityEngine;
 
 namespace ARCombat.Combat
 {
-    /// <summary>
-    /// Simple local target used to validate hit registration before multiplayer.
-    /// Attach to a collider-backed target object in the Unity test scene.
-    /// </summary>
+    /// <summary>Health and elimination contract for a virtual combatant.</summary>
     [DisallowMultipleComponent]
     public sealed class DamageableTarget : MonoBehaviour, IDamageable
     {
@@ -15,26 +13,29 @@ namespace ARCombat.Combat
         public float CurrentHealth { get; private set; }
         public float MaxHealth => maxHealth;
         public bool IsEliminated => CurrentHealth <= 0f;
+        public event Action<DamageableTarget> Eliminated;
+        public event Action<float, float> HealthChanged;
 
-        private void Awake()
+        private void Awake() { CurrentHealth = maxHealth; }
+
+        public void SetMaxHealth(float value)
         {
+            maxHealth = Mathf.Max(1f, value);
             CurrentHealth = maxHealth;
         }
 
         public void ApplyDamage(float amount)
         {
-            if (IsEliminated || amount <= 0f)
-                return;
-
+            if (IsEliminated || amount <= 0f) return;
             CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
-
-            if (IsEliminated && destroyOnElimination)
-                Destroy(gameObject);
+            HealthChanged?.Invoke(CurrentHealth, maxHealth);
+            if (IsEliminated)
+            {
+                Eliminated?.Invoke(this);
+                if (destroyOnElimination) Destroy(gameObject);
+            }
         }
 
-        private void OnValidate()
-        {
-            maxHealth = Mathf.Max(1f, maxHealth);
-        }
+        private void OnValidate() { maxHealth = Mathf.Max(1f, maxHealth); }
     }
 }

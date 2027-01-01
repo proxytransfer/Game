@@ -30,11 +30,17 @@ jobs:
       - name: Validate Unity license secret
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if [ -z "$UNITY_LICENSE" ]; then
-            echo "::error title=Unity license missing::Add the repository Actions secret UNITY_LICENSE using a valid Unity license file. See docs/build/ANDROID_CI.md."
-            exit 1
-          fi
+          missing=0
+          for name in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error title=Missing secret::$name is not configured. See docs/build/ANDROID_CI.md."
+              missing=1
+            fi
+          done
+          exit "$missing"
 
       - name: Cache Unity Library
         uses: actions/cache@v4
@@ -48,6 +54,8 @@ jobs:
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: .
           unityVersion: 6000.0.64f1

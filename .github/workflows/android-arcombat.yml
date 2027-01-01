@@ -4,9 +4,10 @@ on:
   push:
     branches:
       - rev/rev-0.5-auto-ar-android-build
+      - rev/rev-0.5-test-ready
   pull_request:
     branches:
-      - rev/rev-0.4-ar-fps-presentation
+      - main
   workflow_dispatch:
 
 permissions:
